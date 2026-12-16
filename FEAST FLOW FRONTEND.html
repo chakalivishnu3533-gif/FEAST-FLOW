@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feast Flow — Food Delivery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #e6fffa;
+      --surface: #f0fdfa;
+      --text: #042f2e;
+      --muted: #115e59;
+      --primary: #0f766e;
+      --primary-dark: #134e4a;
+      --border: #99f6e4;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(15, 118, 110, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .full-width { width: 100%; }
+    .link-btn { background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; }
+
+    /* Login & Forgot Password */
+    .login-container {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #ccfbf1 0%, #e0f2fe 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--surface);
+      padding: 40px;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid var(--border);
+    }
+    .brand-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .logo-icon { font-size: 28px; }
+    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--text);
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+    .login-footer { margin-top: 16px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+    .auth-switch { font-size: 13px; color: var(--muted); }
+    .demo-hint { font-size: 12px; color: var(--muted); }
+
+    #fp-error {
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(90deg, #134e4a, #0f766e, #0e7490);
+      color: #ffffff;
+      border-bottom: 1px solid #0d9488;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: #ffffff; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      color: #ccfbf1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn.active { background: #ffffff; color: #0f766e; }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .cart-btn {
+      background: var(--text);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Main Content */
+    .main-content { max-width: 1160px; margin: 0 auto; padding: 28px 20px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Hero */
+    .hero-banner {
+      background: linear-gradient(120deg, #0f766e, #0284c7);
+      color: #fff;
+      border-radius: 24px;
+      padding: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    .hero-text h2 { font-size: 32px; margin: 12px 0 8px; }
+    .hero-text p { opacity: 0.92; margin-bottom: 20px; max-width: 480px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-actions .btn-primary { background: var(--text); }
+    .hero-visual { font-size: 64px; }
+    .pill {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 14px; }
+    .categories-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .cat-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .cat-emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+
+    .dishes-grid, .restaurants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-emoji { font-size: 40px; background: #fff5f0; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 14px; }
+    .card-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #fff5f0;
+    }
+    .menu-item-left { display: flex; align-items: center; gap: 12px; }
+    .menu-item-img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #fff5f0;
+    }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+    .price { font-weight: 700; color: var(--text); font-size: 16px; }
+
+    .page-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .search-bar input {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 260px;
+    }
+    .filter-pills { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .filter-pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    /* Live Track */
+    .status-pill { background: #dcfce7; color: #166534; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    .track-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+    @media (max-width: 800px) { .track-layout { grid-template-columns: 1fr; } }
+    .track-map-card, .track-steps-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .live-map-wrapper {
+      position: relative;
+      height: 260px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .live-map-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .moving-rider-icon {
+      position: absolute;
+      top: 42%;
+      left: 52%;
+      font-size: 32px;
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: top 0.7s ease, left 0.7s ease;
+      pointer-events: none;
+    }
+    .map-overlay-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .ai-agent-box {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .ai-agent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .ai-chat-log {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ai-msg {
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      max-width: 90%;
+    }
+    .ai-msg.bot { background: #ffffff; border: 1px solid var(--border); align-self: flex-start; }
+    .ai-msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .ai-chat-form { display: flex; gap: 8px; }
+    .ai-chat-form input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .profile-signout { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .admin-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .admin-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .admin-form input, .admin-form select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      flex: 1;
+      min-width: 150px;
+    }
+    .role-switcher { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .role-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .account-sections {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .upi-apps-box { margin-bottom: 12px; }
+    .upi-apps-box label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .upi-apps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .upi-app-btn {
+      padding: 8px 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .upi-app-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .map-road { position: absolute; background: #cbd5e1; }
+    .road-h { height: 24px; width: 100%; top: 50%; transform: translateY(-50%); }
+    .road-v { width: 24px; height: 100%; left: 50%; transform: translateX(-50%); }
+    .map-pin { position: absolute; font-size: 28px; }
+    .restaurant-pin { top: 24px; left: 28px; }
+    .home-pin { bottom: 24px; right: 28px; }
+    .driver-marker {
+      position: absolute;
+      font-size: 28px;
+      top: 40%;
+      left: 35%;
+      transition: all 0.6s ease;
+    }
+    .driver-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .driver-avatar { font-size: 28px; background: #f1f5f9; padding: 8px; border-radius: 12px; }
+    .driver-info { flex: 1; display: flex; flex-direction: column; font-size: 13px; }
+
+    .timeline { margin-top: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .timeline-step { display: flex; gap: 12px; align-items: flex-start; opacity: 0.45; }
+    .timeline-step.done, .timeline-step.current { opacity: 1; }
+    .step-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--border); margin-top: 4px; flex-shrink: 0; }
+    .timeline-step.done .step-dot { background: #22c55e; }
+    .timeline-step.current .step-dot { background: var(--primary); box-shadow: 0 0 0 4px #ffedd5; }
+
+    /* Orders & Profile */
+    .orders-list { display: flex; flex-direction: column; gap: 12px; }
+    .order-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 560px;
+    }
+    .profile-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .profile-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-size: 22px; font-weight: 700;
+    }
+    .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px; }
+
+    /* Modal & Cart Drawer */
+    .modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: grid; place-items: center; z-index: 50; padding: 20px;
+    }
+    .modal-content {
+      background: var(--surface); border-radius: 20px; width: 100%; max-width: 520px;
+      padding: 24px; max-height: 80vh; overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; }
+    .menu-item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+
+    .cart-drawer {
+      position: fixed; top: 0; right: 0; height: 100vh; width: 340px; max-width: 90vw;
+      background: var(--surface); box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+      z-index: 60; display: flex; flex-direction: column; padding: 20px;
+    }
+    .cart-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .cart-items { flex: 1; overflow-y: auto; padding: 12px 0; }
+    .cart-extras { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .cart-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      background: var(--surface);
+    }
+    .tip-row { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+    .tip-btn {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tip-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .cart-footer { border-top: 1px solid var(--border); padding-top: 14px; }
+    .payment-selector { margin-bottom: 12px; }
+    .payment-selector label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .payment-selector select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      background: var(--surface);
+    }
+    .cart-total { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <!-- LOGIN PAGE -->
+  <section id="login-view" class="login-container">
+    <div class="login-card">
+      <div class="brand-logo">
+        <span class="logo-icon">🍽️</span>
+        <h1>Feast Flow</h1>
+      </div>
+      <p class="subtitle">Fresh meals delivered fast to your door.</p>
+
+      <form id="login-form">
+        <div class="form-group hidden" id="register-name-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="Alex Rivera" />
+        </div>
+        <div class="form-group">
+          <label for="email">Email or Phone Number</label>
+          <input type="text" id="email" placeholder="alex@feastflow.com or +91 9876543210" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="btn-primary full-width">Sign In to Feast Flow</button>
+      </form>
+
+      <div class="login-footer">
+        <p class="auth-switch">
+          <span id="auth-switch-text">Don't have an account?</span>
+          <button type="button" id="auth-toggle-btn" class="link-btn">Register here</button>
+        </p>
+        <p class="auth-switch">
+          <button type="button" id="forgot-password-btn" class="link-btn">Forgot Password?</button>
+        </p>
+        <span class="demo-hint hidden" id="demo-hint"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORGOT PASSWORD PAGE -->
+  <section id="forgot-password-view" class="login-container hidden">
+    <div class="login-card">
+      <div class="brand-logo">
+        <span class="logo-icon">🍽️</span>
+        <h1>Feast Flow</h1>
+      </div>
+      <p class="subtitle">Reset your password using your phone number.</p>
+
+      <form id="forgot-password-form">
+        <div class="form-group">
+          <label for="fp-phone">Phone Number</label>
+          <input type="tel" id="fp-phone" placeholder="Enter 10-digit phone number" required />
+        </div>
+        <div class="form-group">
+          <label for="fp-new-password">Create New Password</label>
+          <input type="password" id="fp-new-password" placeholder="Enter new password" required />
+        </div>
+        <div class="form-group">
+          <label for="fp-confirm-password">Verify Password</label>
+          <input type="password" id="fp-confirm-password" placeholder="Re-enter new password" required />
+        </div>
+        <p id="fp-error" class="hidden"></p>
+        <button type="submit" class="btn-primary full-width">Create Password</button>
+      </form>
+
+      <div class="login-footer">
+        <p class="auth-switch">
+          Remember your password?
+          <button type="button" id="back-to-login-btn" class="link-btn">Back to Login</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERNAL APP -->
+  <div id="app-view" class="app-shell hidden">
+    <!-- Top Navigation -->
+    <header class="navbar">
+      <div class="nav-left">
+        <span class="logo-icon">🍽️</span>
+        <span class="brand-name">Feast Flow</span>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-page="home">🏠 Home</button>
+        <button class="nav-btn" data-page="restaurants">🏪 Restaurants</button>
+        <button class="nav-btn" data-page="track">🛵 Live Track <span id="track-badge" class="badge">1</span></button>
+        <button class="nav-btn" data-page="orders">📦 Orders</button>
+        <button class="nav-btn" data-page="profile">👤 Profile</button>
+      </nav>
+      <div class="nav-right">
+        <button id="cart-toggle-btn" class="cart-btn">
+          🛒 Cart <span id="cart-count" class="badge">0</span>
+        </button>
+        <button id="logout-btn" class="btn-outline">Logout</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- HOME PAGE -->
+      <section id="page-home" class="page active">
+        <div class="hero-banner">
+          <div class="hero-text">
+            <span class="pill">🔥 Free delivery on orders over ₹250</span>
+            <h2>Craving something delicious?</h2>
+            <p>Order from top-rated local restaurants and track your feast in real time.</p>
+            <div class="hero-actions">
+              <button class="btn-primary" onclick="navigateTo('restaurants')">Explore Restaurants</button>
+              <button class="btn-secondary" onclick="navigateTo('track')">Track Active Order</button>
+            </div>
+          </div>
+          <div class="hero-visual">🍕🍔🍣</div>
+        </div>
+
+        <div class="section-header">
+          <h3>Browse Categories</h3>
+        </div>
+        <div class="categories-grid" id="categories-grid"></div>
+
+        <div class="section-header">
+          <h3>Popular Dishes</h3>
+          <button class="link-btn" onclick="navigateTo('restaurants')">View all →</button>
+        </div>
+        <div class="dishes-grid" id="popular-dishes"></div>
+      </section>
+
+      <!-- RESTAURANTS PAGE -->
+      <section id="page-restaurants" class="page">
+        <div class="page-top">
+          <div>
+            <h2>Restaurants</h2>
+            <p class="muted">Discover curated kitchens near you</p>
+          </div>
+          <div class="search-bar">
+            <input type="text" id="restaurant-search" placeholder="Search restaurants or cuisines..." />
+          </div>
+        </div>
+        <div class="filter-pills" id="cuisine-filters"></div>
+        <div id="owner-admin-panel" class="admin-panel hidden">
+          <h3>🏪 Restaurant Owner Admin — Add Menu Item</h3>
+          <form id="add-item-form" class="admin-form">
+            <select id="admin-restaurant-select"></select>
+            <input type="text" id="admin-item-name" placeholder="Dish name (e.g. Paneer Tikka)" required />
+            <input type="number" id="admin-item-price" placeholder="Price (₹)" step="1" min="1" required />
+            <button type="submit" class="btn-primary">+ Add Item</button>
+          </form>
+        </div>
+        <div class="restaurants-grid" id="restaurants-grid"></div>
+      </section>
+
+      <!-- LIVE TRACK PAGE -->
+      <section id="page-track" class="page">
+        <div class="page-top">
+          <div>
+            <h2>Live Order Tracking</h2>
+            <p class="muted" id="track-order-id">Order #FF-4821 • From Ember & Oak</p>
+          </div>
+          <span class="status-pill" id="track-eta">ETA: 14 mins</span>
+        </div>
+
+        <div class="track-layout">
+          <div class="track-map-card">
+            <div class="live-map-wrapper">
+              <iframe
+                id="delivery-map-frame"
+                title="Delivery Partner Live Location"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=77.6100%2C12.9250%2C77.6400%2C12.9450&layer=mapnik&marker=12.9352%2C77.6245"
+                loading="lazy">
+              </iframe>
+              <div id="moving-rider-icon" class="moving-rider-icon" title="Delivery Partner Moving">🛵</div>
+              <div class="map-overlay-badge" id="driver-coords-badge">🛵 Marcus V. • 12.9352° N, 77.6245° E</div>
+            </div>
+            <div class="driver-card">
+              <div class="driver-avatar">🧑🏽‍🚀</div>
+              <div class="driver-info">
+                <strong id="rider-name">Marcus V.</strong>
+                <span id="rider-bike">🏍️ Honda Activa 6G • 4.9 ★</span>
+                <span id="rider-status" class="muted">Status: On the Way • OTP: 4928</span>
+              </div>
+              <button class="btn-outline" onclick="simulateProgress()">Simulate Next Step</button>
+            </div>
+          </div>
+
+          <div class="track-steps-card">
+            <h3>Order Progress</h3>
+            <div class="timeline" id="track-timeline"></div>
+
+            <div class="ai-agent-box">
+              <div class="ai-agent-header">
+                <strong>🤖 FeastFlow AI Agent</strong>
+                <span class="pill" style="background:#ccfbf1;color:#0f766e;">Live Support</span>
+              </div>
+              <div id="ai-chat-log" class="ai-chat-log">
+                <div class="ai-msg bot">Hi! Ask me anything about your order ETA, delivery partner location, OTP, or items.</div>
+              </div>
+              <form id="ai-chat-form" class="ai-chat-form">
+                <input type="text" id="ai-chat-input" placeholder="Ask AI about ETA, driver, OTP..." required />
+                <button type="submit" class="btn-primary">Ask AI</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS PAGE -->
+      <section id="page-orders" class="page">
+        <div class="page-top">
+          <div>
+            <h2>Your Orders</h2>
+            <p class="muted">Past and active deliveries</p>
+          </div>
+        </div>
+        <div class="orders-list" id="orders-list"></div>
+      </section>
+
+      <!-- PROFILE PAGE -->
+      <section id="page-profile" class="page">
+        <div class="page-top">
+          <div>
+            <h2>Profile & Settings</h2>
+            <p class="muted">Manage your Feast Flow account</p>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-header">
+            <div class="profile-avatar">A</div>
+            <div>
+              <h3 id="profile-name">Alex Rivera</h3>
+              <p id="profile-email" class="muted">alex@feastflow.com</p>
+              <span class="pill" id="profile-customer-id" style="background:#ccfbf1;color:#0f766e;margin-top:4px;">ID: #482910</span>
+            </div>
+          </div>
+          <div class="profile-details">
+            <div class="detail-row"><span>Account Role</span><strong id="profile-role-badge">Customer</strong></div>
+            <div class="detail-row"><span>Delivery Address</span><strong id="profile-address">742 Evergreen Terrace, Apt 4B</strong></div>
+            <div class="detail-row"><span>Feast Pass</span><strong class="pill">Active Member</strong></div>
+          </div>
+
+          <div class="account-sections">
+            <button type="button" class="btn-outline" onclick="toggleEditDetails()">✏️ Edit Details</button>
+            <button type="button" class="btn-outline" onclick="navigateTo('orders')">📦 My Orders</button>
+            <button type="button" class="btn-outline" onclick="showMyPayments()">💳 My Payments</button>
+            <button type="button" class="btn-outline" onclick="alert('FeastFlow 24/7 Help Line: +91 1800-419-2026 | support@feastflow.com')">📞 Help Line</button>
+            <button type="button" class="btn-outline" onclick="alert('FeastFlow v2.0 • Active Feast Pass • Free delivery on orders over ₹250')">ℹ️ More Details</button>
+          </div>
+
+          <form id="edit-details-form" class="admin-panel hidden" style="margin-top:14px;">
+            <h4>Edit Account Details</h4>
+            <div class="admin-form">
+              <input type="text" id="edit-name-input" placeholder="Full Name" required />
+              <input type="text" id="edit-address-input" placeholder="Delivery Address" required />
+              <button type="submit" class="btn-primary">Save</button>
+            </div>
+          </form>
+
+          <div class="role-switcher">
+            <p class="muted" style="margin-bottom:8px;font-weight:600;">Switch Account Mode</p>
+            <div class="role-btns">
+              <button type="button" class="btn-outline" onclick="switchRole('Customer')">👤 Customer</button>
+              <button type="button" class="btn-outline" onclick="switchRole('Restaurant Owner')">🏪 Restaurant Owner</button>
+              <button type="button" class="btn-outline" onclick="switchRole('Delivery Boy')">🛵 Delivery Boy</button>
+            </div>
+          </div>
+
+          <div id="delivery-partner-panel" class="admin-panel hidden" style="margin-top:16px;">
+            <h4>🛵 Bike Delivery Partner Verification</h4>
+            <form id="bike-verify-form" class="admin-form" style="margin-top:10px;">
+              <input type="text" id="bike-license" placeholder="Driving License No. (e.g. DL-04-2026)" required />
+              <select id="bike-status-select">
+                <option value="Active & Ready">Active & Ready</option>
+                <option value="On Delivery">On Delivery</option>
+                <option value="Offline">Offline</option>
+              </select>
+              <button type="submit" class="btn-primary">Save Bike Status</button>
+            </form>
+            <p id="bike-verify-msg" class="muted" style="margin-top:8px;"></p>
+          </div>
+
+          <div class="profile-signout">
+            <button id="profile-signout-btn" class="btn-primary full-width" style="background:#dc2626;">Sign Out of Account</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- RESTAURANT MENU MODAL -->
+  <div id="menu-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-restaurant-name">Restaurant Menu</h3>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-menu-items" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- CART DRAWER -->
+  <aside id="cart-drawer" class="cart-drawer hidden">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button class="close-btn" onclick="toggleCart(false)">✕</button>
+    </div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-extras">
+      <input type="text" id="cooking-request" placeholder="Any cooking requests? (e.g. less spicy, extra cutlery)" class="cart-input" />
+      <div class="coupon-row">
+        <select id="coupon-select" class="cart-input">
+          <option value="">🎟️ Offers & Coupons (None)</option>
+          <option value="WELCOME50">WELCOME50 (50% OFF up to ₹100)</option>
+          <option value="FLAT100">FLAT100 (Flat ₹100 OFF)</option>
+          <option value="FREEDEL">FREEDEL (Zero Delivery Fee)</option>
+        </select>
+      </div>
+      <select id="delivery-address-select" class="cart-input">
+        <option value="Home · Koramangala 4th Block, Bengaluru">🏠 Home · Koramangala 4th Block, Bengaluru</option>
+        <option value="Work · Indiranagar 100ft Rd, Bengaluru">🏢 Work · Indiranagar 100ft Rd, Bengaluru</option>
+        <option value="Other · HSR Layout Sector 2, Bengaluru">📍 Other · HSR Layout Sector 2, Bengaluru</option>
+      </select>
+      <select id="delivery-instructions" class="cart-input">
+        <option value="Leave at door">🚪 Leave at door</option>
+        <option value="Avoid ringing bell">🔕 Avoid ringing bell</option>
+        <option value="Call on arrival">📞 Call on arrival</option>
+        <option value="Leave with security">🛡️ Leave with security</option>
+      </select>
+      <div class="tip-row">
+        <span>Tip Partner:</span>
+        <button type="button" class="tip-btn active" data-tip="0">None</button>
+        <button type="button" class="tip-btn" data-tip="20">₹20</button>
+        <button type="button" class="tip-btn" data-tip="30">₹30</button>
+        <button type="button" class="tip-btn" data-tip="50">₹50</button>
+      </div>
+    </div>
+    <div class="cart-footer">
+      <div class="payment-selector">
+        <label for="payment-method">Payment Method</label>
+        <select id="payment-method">
+          <option value="Visa •••• 4242">💳 Credit / Debit Card (•••• 4242)</option>
+          <option value="UPI">📱 UPI / Digital Wallet</option>
+          <option value="Cash on Delivery">💵 Cash on Delivery</option>
+        </select>
+      </div>
+      <div id="upi-apps-box" class="upi-apps-box hidden">
+        <label>Select UPI App</label>
+        <div class="upi-apps-grid">
+          <button type="button" class="upi-app-btn active" data-upi="Google Pay">GPay</button>
+          <button type="button" class="upi-app-btn" data-upi="PhonePe">PhonePe</button>
+          <button type="button" class="upi-app-btn" data-upi="Paytm">Paytm</button>
+          <button type="button" class="upi-app-btn" data-upi="BHIM UPI">BHIM</button>
+        </div>
+      </div>
+      <div class="cart-total">
+        <span>Total</span>
+        <strong id="cart-total">₹0.00</strong>
+      </div>
+      <button id="checkout-btn" class="btn-primary full-width">Place Order & Track Live</button>
+    </div>
+  </aside>
+
+  <script>
+    const FOOD_IMAGES = {
+      Burgers: [
+        'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=500&q=80'
+      ],
+      Pizza: [
+        'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80'
+      ],
+      Sushi: [
+        'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=500&q=80'
+      ],
+      Healthy: [
+        'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=500&q=80'
+      ],
+      Desserts: [
+        'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=500&q=80',
+        'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=500&q=80'
+      ]
+    };
+
+    const CATEGORIES = [
+      { name: 'Burgers', emoji: '🍔' },
+      { name: 'Pizza', emoji: '🍕' },
+      { name: 'Sushi', emoji: '🍣' },
+      { name: 'Healthy', emoji: '🥗' },
+      { name: 'Desserts', emoji: '🍰' }
+    ];
+
+    const RESTAURANTS = [
+      {
+        id: 1, name: 'Ember & Oak', cuisine: 'Burgers', rating: '4.9', time: '15-25 min', emoji: '🍔',
+        menu: [
+          { id: 101, name: 'Truffle Smash Burger', price: 14.50, emoji: '🍔' },
+          { id: 102, name: 'Crispy Rosemary Fries', price: 6.00, emoji: '🍟' }
+        ]
+      },
+      {
+        id: 2, name: 'Napoli Woodfire', cuisine: 'Pizza', rating: '4.8', time: '20-30 min', emoji: '🍕',
+        menu: [
+          { id: 201, name: 'Margherita DOP', price: 16.00, emoji: '🍕' },
+          { id: 202, name: 'Spicy Diavola', price: 18.50, emoji: '🌶️' }
+        ]
+      },
+      {
+        id: 3, name: 'Kaze Sushi Bar', cuisine: 'Sushi', rating: '4.9', time: '25-35 min', emoji: '🍣',
+        menu: [
+          { id: 301, name: 'Salmon Nigiri Set (8pc)', price: 19.00, emoji: '🍣' },
+          { id: 302, name: 'Dragon Roll', price: 15.50, emoji: '🐉' }
+        ]
+      },
+      {
+        id: 4, name: 'Greenhouse Bowl', cuisine: 'Healthy', rating: '4.7', time: '15-20 min', emoji: '🥗',
+        menu: [
+          { id: 401, name: 'Avocado Quinoa Bowl', price: 13.50, emoji: '🥗' },
+          { id: 402, name: 'Matcha Chia Pudding', price: 7.50, emoji: '🍵' }
+        ]
+      }
+    ];
+
+    // Generate 100 additional restaurants and 200 menu items (2 items each)
+    (() => {
+      const prefixes = ['Golden', 'Urban', 'Spice', 'Velvet', 'Crispy', 'Sunset', 'Royal', 'Fresh', 'Bistro', 'Craft'];
+      const suffixes = ['Kitchen', 'Table', 'Grill', 'House', 'Corner', 'Hub', 'Oven', 'Garden', 'Express', 'Lounge'];
+      const cuisineTemplates = [
+        { cuisine: 'Burgers', emoji: '🍔', items: ['Classic Cheeseburger', 'Smoky BBQ Burger', 'Crispy Chicken Burger'] },
+        { cuisine: 'Pizza', emoji: '🍕', items: ['Pepperoni Feast', 'Four Cheese Pizza', 'Truffle Mushroom Pie'] },
+        { cuisine: 'Sushi', emoji: '🍣', items: ['Spicy Tuna Roll', 'California Roll', 'Tempura Shrimp Roll'] },
+        { cuisine: 'Healthy', emoji: '🥗', items: ['Mediterranean Salad', 'Grilled Salmon Bowl', 'Kale Caesar Wrap'] },
+        { cuisine: 'Desserts', emoji: '🍰', items: ['Molten Lava Cake', 'Berry Cheesecake', 'Tiramisu Cup'] }
+      ];
+
+      for (let i = 0; i < 100; i++) {
+        const id = 5 + i;
+        const tpl = cuisineTemplates[i % cuisineTemplates.length];
+        const name = `${prefixes[i % prefixes.length]} ${suffixes[Math.floor(i / prefixes.length) % suffixes.length]} #${i + 1}`;
+        const rating = (4.3 + ((i % 7) * 0.1)).toFixed(1);
+        const minTime = 15 + (i % 4) * 5;
+        const itemA = tpl.items[i % tpl.items.length];
+        const itemB = tpl.items[(i + 1) % tpl.items.length];
+
+        RESTAURANTS.push({
+          id,
+          name,
+          cuisine: tpl.cuisine,
+          rating,
+          time: `${minTime}-${minTime + 10} min`,
+          emoji: tpl.emoji,
+          menu: [
+            { id: id * 100 + 1, name: itemA, price: Number((9.5 + (i % 8) * 1.25).toFixed(2)), emoji: tpl.emoji },
+            { id: id * 100 + 2, name: itemB, price: Number((7.5 + (i % 6) * 1.15).toFixed(2)), emoji: tpl.emoji }
+          ]
+        });
+      }
+
+      // Attach a food photo to every restaurant and every menu item
+      RESTAURANTS.forEach((r, rIdx) => {
+        const imgs = FOOD_IMAGES[r.cuisine] || FOOD_IMAGES.Burgers;
+        r.image = imgs[rIdx % imgs.length];
+        r.menu.forEach((m, mIdx) => {
+          m.image = imgs[(rIdx + mIdx) % imgs.length];
+        });
+      });
+    })();
+
+    const TRACK_STEPS = [
+      { title: 'Order Confirmed', desc: 'Restaurant has accepted your order', pos: { top: '18%', left: '15%' }, eta: '22 mins' },
+      { title: 'Preparing Your Feast', desc: 'Chef is freshly cooking your meal', pos: { top: '28%', left: '28%' }, eta: '16 mins' },
+      { title: 'Out for Delivery', desc: 'Marcus is on the way to your address', pos: { top: '48%', left: '52%' }, eta: '8 mins' },
+      { title: 'Delivered', desc: 'Enjoy your meal! Left at front door', pos: { top: '74%', left: '78%' }, eta: 'Arrived' }
+    ];
+
+    let cart = [];
+    let currentStep = 2;
+    let activeFilter = 'All';
+    let orders = [
+      { id: '#FF-4821', restaurant: 'Ember & Oak', total: 20.50, status: 'Out for Delivery', date: 'Today, 11:05 AM' },
+      { id: '#FF-4790', restaurant: 'Kaze Sushi Bar', total: 34.50, status: 'Delivered', date: 'Yesterday' }
+    ];
+
+    // Auth & Forgot Password Elements
+    const loginView = document.getElementById('login-view');
+    const forgotView = document.getElementById('forgot-password-view');
+    const appView = document.getElementById('app-view');
+    const loginEmailInput = document.getElementById('email');
+    const loginPasswordInput = document.getElementById('password');
+    const demoHint = document.getElementById('demo-hint');
+    const forgotBtn = document.getElementById('forgot-password-btn');
+    const backToLoginBtn = document.getElementById('back-to-login-btn');
+    const forgotForm = document.getElementById('forgot-password-form');
+    const fpPhoneInput = document.getElementById('fp-phone');
+    const fpError = document.getElementById('fp-error');
+
+    let isRegisterMode = false;
+    let selectedUpiApp = 'Google Pay';
+
+    function clearLoginFields() {
+      if (loginEmailInput) loginEmailInput.value = '';
+      if (loginPasswordInput) loginPasswordInput.value = '';
+      if (demoHint) demoHint.classList.add('hidden');
+    }
+
+    function openLoginPage() {
+      if (forgotView) forgotView.classList.add('hidden');
+      if (loginView) loginView.classList.remove('hidden');
+      if (appView) appView.classList.add('hidden');
+      clearLoginFields();
+    }
+
+    function isAuthenticated() {
+      return Boolean(localStorage.getItem('feastflow_user') && localStorage.getItem('feastflow_token'));
+    }
+
+    function checkAuth() {
+      const user = localStorage.getItem('feastflow_user');
+      const name = localStorage.getItem('feastflow_name') || 'Alex Rivera';
+      let cid = localStorage.getItem('feastflow_id');
+      if (!cid) {
+        cid = String(Math.floor(100000 + Math.random() * 900000));
+        localStorage.setItem('feastflow_id', cid);
+      }
+      const role = localStorage.getItem('feastflow_role') || 'Customer';
+
+      if (isAuthenticated()) {
+        loginView.classList.add('hidden');
+        if (forgotView) forgotView.classList.add('hidden');
+        appView.classList.remove('hidden');
+        document.getElementById('profile-email').textContent = user;
+        document.getElementById('profile-name').textContent = name;
+        document.getElementById('profile-customer-id').textContent = `ID: #${cid}`;
+        document.querySelector('.profile-avatar').textContent = name.charAt(0).toUpperCase();
+        applyRoleUI(role);
+        initApp();
+        navigateTo('home');
+      } else {
+        openLoginPage();
+      }
+    }
+
+    document.getElementById('auth-toggle-btn').addEventListener('click', () => {
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('register-name-group').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Create Account' : 'Sign In to Feast Flow';
+      document.getElementById('auth-switch-text').textContent = isRegisterMode ? 'Already have an account?' : "Don't have an account?";
+      document.getElementById('auth-toggle-btn').textContent = isRegisterMode ? 'Sign in' : 'Register here';
+      clearLoginFields();
+    });
+
+    loginEmailInput.addEventListener('input', (e) => {
+      if (/^\d+$/.test(e.target.value) && e.target.value.length > 10) {
+        e.target.value = e.target.value.slice(0, 10);
+      }
+    });
+
+    fpPhoneInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+    });
+
+    forgotBtn.addEventListener('click', () => {
+      loginView.classList.add('hidden');
+      forgotView.classList.remove('hidden');
+      fpError.textContent = '';
+      fpError.classList.add('hidden');
+      forgotForm.reset();
+    });
+
+    backToLoginBtn.addEventListener('click', openLoginPage);
+
+    forgotForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const phone = fpPhoneInput.value.trim();
+      const newPassword = document.getElementById('fp-new-password').value;
+      const confirmPassword = document.getElementById('fp-confirm-password').value;
+
+      if (!/^\d{10}$/.test(phone)) {
+        fpError.textContent = 'Please enter a valid 10-digit phone number.';
+        fpError.classList.remove('hidden');
+        return;
+      }
+
+      if (!newPassword) {
+        fpError.textContent = 'Please enter a new password.';
+        fpError.classList.remove('hidden');
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        fpError.textContent = 'Passwords do not match. Please verify both passwords.';
+        fpError.classList.remove('hidden');
+        return;
+      }
+
+      fpError.textContent = '';
+      fpError.classList.add('hidden');
+
+      const savedPasswords = JSON.parse(localStorage.getItem('feastflow_passwords') || '{}');
+      savedPasswords[phone] = newPassword;
+      localStorage.setItem('feastflow_passwords', JSON.stringify(savedPasswords));
+
+      if (localStorage.getItem('feastflow_reg_user') === phone) {
+        localStorage.setItem('feastflow_reg_pass', newPassword);
+      }
+
+      forgotForm.reset();
+      alert('Password created successfully! Please sign in with your new password.');
+      openLoginPage();
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputVal = loginEmailInput.value.trim();
+      if (isRegisterMode) {
+        if (!/^\d{10}$/.test(inputVal)) {
+          alert('Registration requires a valid 10-digit phone number.');
+          return;
+        }
+      } else {
+        const isPhone = /^\d+$/.test(inputVal);
+        if (isPhone && inputVal.length !== 10) {
+          alert('Phone number must be exactly 10 digits.');
+          return;
+        }
+        if (!isPhone && !inputVal.includes('@')) {
+          alert('Email must contain @ symbol (e.g. name@gmail.com) or enter a 10-digit phone number.');
+          return;
+        }
+      }
+
+      const password = loginPasswordInput.value;
+
+      if (isRegisterMode) {
+        const name = document.getElementById('reg-name').value.trim() || 'Feast User';
+        localStorage.setItem('feastflow_name', name);
+        localStorage.setItem('feastflow_id', String(Math.floor(100000 + Math.random() * 900000)));
+        localStorage.setItem('feastflow_reg_user', inputVal);
+        localStorage.setItem('feastflow_reg_pass', password);
+        alert('Account created successfully! Please sign in with your registered email/phone and password.');
+        document.getElementById('auth-toggle-btn').click();
+        return;
+      }
+
+      const regUser = localStorage.getItem('feastflow_reg_user');
+      const regPass = localStorage.getItem('feastflow_reg_pass');
+      const savedPasswords = JSON.parse(localStorage.getItem('feastflow_passwords') || '{}');
+
+      const isRegisteredMatch = regUser && inputVal === regUser && password === regPass;
+      const isResetMatch = savedPasswords[inputVal] && password === savedPasswords[inputVal];
+
+      if (!isRegisteredMatch && !isResetMatch) {
+        alert('Invalid email/phone or password. Only registered users with matching credentials can sign in.');
+        return;
+      }
+
+      localStorage.setItem('feastflow_user', inputVal);
+      localStorage.setItem('feastflow_token', btoa(`${inputVal}:${Date.now()}`));
+      checkAuth();
+    });
+
+    function switchRole(role) {
+      localStorage.setItem('feastflow_role', role);
+      signOutUser();
+    }
+
+    function applyRoleUI(role) {
+      const badge = document.getElementById('profile-role-badge');
+      if (badge) badge.textContent = role;
+      const ownerPanel = document.getElementById('owner-admin-panel');
+      if (ownerPanel) ownerPanel.classList.toggle('hidden', role !== 'Restaurant Owner');
+      const bikePanel = document.getElementById('delivery-partner-panel');
+      if (bikePanel) bikePanel.classList.toggle('hidden', role !== 'Delivery Boy');
+
+      const select = document.getElementById('admin-restaurant-select');
+      if (select && select.options.length === 0) {
+        select.innerHTML = RESTAURANTS.slice(0, 20).map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+      }
+    }
+
+    document.getElementById('add-item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const restId = Number(document.getElementById('admin-restaurant-select').value);
+      const itemName = document.getElementById('admin-item-name').value.trim();
+      const itemPrice = Number(document.getElementById('admin-item-price').value);
+      const rest = RESTAURANTS.find(r => r.id === restId);
+      if (rest && itemName && itemPrice > 0) {
+        rest.menu.push({
+          id: Date.now(),
+          name: itemName,
+          price: itemPrice,
+          emoji: rest.emoji,
+          image: rest.image
+        });
+        document.getElementById('admin-item-name').value = '';
+        document.getElementById('admin-item-price').value = '';
+        alert(`Added "${itemName}" (₹${itemPrice.toFixed(2)}) to ${rest.name}!`);
+      }
+    });
+
+    document.getElementById('bike-verify-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const license = document.getElementById('bike-license').value.trim();
+      const status = document.getElementById('bike-status-select').value;
+      document.getElementById('bike-verify-msg').textContent = `✅ Approved! License ${license} • Bike Status: ${status}`;
+    });
+
+    function toggleEditDetails() {
+      const form = document.getElementById('edit-details-form');
+      form.classList.toggle('hidden');
+      document.getElementById('edit-name-input').value = document.getElementById('profile-name').textContent;
+      document.getElementById('edit-address-input').value = document.getElementById('profile-address').textContent;
+    }
+
+    document.getElementById('edit-details-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newName = document.getElementById('edit-name-input').value.trim();
+      const newAddr = document.getElementById('edit-address-input').value.trim();
+      if (newName) {
+        localStorage.setItem('feastflow_name', newName);
+        document.getElementById('profile-name').textContent = newName;
+        document.querySelector('.profile-avatar').textContent = newName.charAt(0).toUpperCase();
+      }
+      if (newAddr) {
+        document.getElementById('profile-address').textContent = newAddr;
+      }
+      document.getElementById('edit-details-form').classList.add('hidden');
+    });
+
+    function signOutUser() {
+      localStorage.removeItem('feastflow_user');
+      localStorage.removeItem('feastflow_token');
+      checkAuth();
+    }
+
+    document.getElementById('logout-btn').addEventListener('click', signOutUser);
+    document.getElementById('profile-signout-btn').addEventListener('click', signOutUser);
+
+    function showMyPayments() {
+      const summary = orders.map(o => `${o.id}: ₹${o.total.toFixed(2)} (${o.date})`).join('\n');
+      alert(`My Payments History:\n\n${summary || 'No payments yet.'}`);
+    }
+
+    // Navigation
+    function navigateTo(pageId) {
+      if (!isAuthenticated()) {
+        checkAuth();
+        return;
+      }
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`page-${pageId}`).classList.add('active');
+      const btn = document.querySelector(`.nav-btn[data-page="${pageId}"]`);
+      if (btn) btn.classList.add('active');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+    });
+
+    // Renderers
+    function renderHome() {
+      document.getElementById('categories-grid').innerHTML = CATEGORIES.map(c => `
+        <div class="cat-card" onclick="filterByCategory('${c.name}')">
+          <span class="cat-emoji">${c.emoji}</span>
+          <strong>${c.name}</strong>
+        </div>
+      `).join('');
+
+      const popular = RESTAURANTS.slice(0, 54).flatMap(r => r.menu.slice(0, 1).map(m => ({ ...m, restaurant: r.name })));
+      document.getElementById('popular-dishes').innerHTML = popular.map(d => `
+        <div class="card">
+          <img class="card-img" src="${d.image}" alt="${d.name}" loading="lazy" />
+          <div>
+            <h4>${d.name}</h4>
+            <p class="muted">${d.restaurant}</p>
+          </div>
+          <div class="card-meta">
+            <span class="price">₹${d.price.toFixed(2)}</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-outline" onclick="addToCart(${d.id}, '${d.name}', ${d.price})">+ Add</button>
+              <button class="btn-primary" onclick="buyNow(${d.id}, '${d.name}', ${d.price})">Buy Now</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterByCategory(cat) {
+      activeFilter = cat;
+      navigateTo('restaurants');
+      renderRestaurants();
+    }
+
+    function renderRestaurants() {
+      const filters = ['All', ...CATEGORIES.map(c => c.name)];
+      document.getElementById('cuisine-filters').innerHTML = filters.map(f => `
+        <button class="filter-pill ${activeFilter === f ? 'active' : ''}" onclick="setFilter('${f}')">${f}</button>
+      `).join('');
+
+      const query = document.getElementById('restaurant-search').value.toLowerCase();
+      const list = RESTAURANTS.filter(r =>
+        (activeFilter === 'All' || r.cuisine === activeFilter) &&
+        (r.name.toLowerCase().includes(query) || r.cuisine.toLowerCase().includes(query))
+      );
+
+      document.getElementById('restaurants-grid').innerHTML = list.map(r => `
+        <div class="card">
+          <img class="card-img" src="${r.image}" alt="${r.name}" loading="lazy" />
+          <div>
+            <h4>${r.name}</h4>
+            <p class="muted">${r.cuisine} • ${r.time}</p>
+          </div>
+          <div class="card-meta">
+            <span>★ ${r.rating}</span>
+            <button class="btn-secondary" onclick="openMenu(${r.id})">View Menu</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      renderRestaurants();
+    }
+
+    document.getElementById('restaurant-search').addEventListener('input', renderRestaurants);
+
+    // Menu Modal
+    function openMenu(id) {
+      const r = RESTAURANTS.find(x => x.id === id);
+      document.getElementById('modal-restaurant-name').textContent = `${r.emoji} ${r.name}`;
+      document.getElementById('modal-menu-items').innerHTML = r.menu.map(m => `
+        <div class="menu-item-row">
+          <div class="menu-item-left">
+            <img class="menu-item-img" src="${m.image}" alt="${m.name}" />
+            <div>
+              <strong>${m.name}</strong>
+              <div class="muted">₹${m.price.toFixed(2)}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-outline" onclick="addToCart(${m.id}, '${m.name}', ${m.price})">+ Add</button>
+            <button class="btn-primary" onclick="buyNow(${m.id}, '${m.name}', ${m.price})">Buy Now</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('menu-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('menu-modal').classList.add('hidden');
+    }
+
+    // Cart
+    function addToCart(id, name, price) {
+      const existing = cart.find(i => i.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id, name, price, qty: 1 });
+      updateCartUI();
+    }
+
+    function buyNow(id, name, price) {
+      addToCart(id, name, price);
+      closeModal();
+      toggleCart(true);
+    }
+
+    let selectedTip = 0;
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cart-count').textContent = count;
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const coupon = document.getElementById('coupon-select') ? document.getElementById('coupon-select').value : '';
+      let discount = 0;
+      if (coupon === 'WELCOME50') discount = Math.min(subtotal * 0.5, 100);
+      else if (coupon === 'FLAT100') discount = Math.min(subtotal, 100);
+      const total = Math.max(0, subtotal - discount) + (cart.length ? selectedTip : 0);
+
+      document.getElementById('cart-total').textContent = `₹${total.toFixed(2)}`;
+      document.getElementById('cart-items').innerHTML = cart.length
+        ? cart.map(i => `
+            <div class="cart-item">
+              <div><strong>${i.name}</strong><div class="muted">x${i.qty}</div></div>
+              <span>₹${(i.price * i.qty).toFixed(2)}</span>
+            </div>
+          `).join('')
+        : '<p class="muted">Your cart is empty.</p>';
+    }
+
+    function toggleCart(show) {
+      document.getElementById('cart-drawer').classList.toggle('hidden', !show);
+    }
+
+    document.getElementById('cart-toggle-btn').addEventListener('click', () => toggleCart(true));
+
+    document.getElementById('coupon-select').addEventListener('change', updateCartUI);
+
+    document.querySelectorAll('.tip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedTip = Number(btn.dataset.tip);
+        updateCartUI();
+      });
+    });
+
+    document.getElementById('payment-method').addEventListener('change', (e) => {
+      document.getElementById('upi-apps-box').classList.toggle('hidden', e.target.value !== 'UPI');
+    });
+
+    document.querySelectorAll('.upi-app-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.upi-app-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedUpiApp = btn.dataset.upi;
+      });
+    });
+
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      if (!cart.length) return;
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const method = document.getElementById('payment-method').value;
+      const payment = method === 'UPI' ? `UPI (${selectedUpiApp})` : method;
+      const newId = `#FF-${Math.floor(1000 + Math.random() * 9000)}`;
+      orders.unshift({ id: newId, restaurant: 'Feast Flow Kitchen', total, status: 'Order Confirmed', date: `Just now • ${payment}` });
+      document.getElementById('track-order-id').textContent = `Order ${newId} • From Feast Flow Kitchen (${payment})`;
+      cart = [];
+      currentStep = 0;
+      updateCartUI();
+      toggleCart(false);
+      renderTrack();
+      renderOrders();
+      alert(`Payment Successful! Order ${newId} processed via ${payment}.`);
+      navigateTo('track');
+    });
+
+    // Live Track
+    function renderTrack() {
+      const step = TRACK_STEPS[currentStep];
+      document.getElementById('track-eta').textContent = `ETA: ${step.eta}`;
+      const coords = [
+        { lat: '12.9310', lng: '77.6190' },
+        { lat: '12.9332', lng: '77.6215' },
+        { lat: '12.9352', lng: '77.6245' },
+        { lat: '12.9380', lng: '77.6280' }
+      ][currentStep];
+      const riderIcon = document.getElementById('moving-rider-icon');
+      if (riderIcon) {
+        riderIcon.style.top = step.pos.top;
+        riderIcon.style.left = step.pos.left;
+      }
+      const badge = document.getElementById('driver-coords-badge');
+      if (badge) badge.textContent = `🛵 Marcus V. • ${coords.lat}° N, ${coords.lng}° E`;
+      const riderStatus = document.getElementById('rider-status');
+      if (riderStatus) riderStatus.textContent = `Status: ${step.title} • OTP: 4928`;
+
+      document.getElementById('track-timeline').innerHTML = TRACK_STEPS.map((s, idx) => {
+        const cls = idx < currentStep ? 'done' : idx === currentStep ? 'current' : '';
+        return `
+          <div class="timeline-step ${cls}">
+            <div class="step-dot"></div>
+            <div>
+              <strong>${s.title}</strong>
+              <p class="muted">${s.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // AI Agent Chat
+    document.getElementById('ai-chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+
+      const log = document.getElementById('ai-chat-log');
+      log.innerHTML += `<div class="ai-msg user">${q}</div>`;
+
+      const lower = q.toLowerCase();
+      const step = TRACK_STEPS[currentStep];
+      let reply = `Your order is currently **${step.title}** (ETA: ${step.eta}). Delivery partner Marcus V. is on an electric scooter.`;
+      if (lower.includes('eta') || lower.includes('time') || lower.includes('when')) {
+        reply = `Estimated arrival is **${step.eta}** (${step.title}).`;
+      } else if (lower.includes('otp') || lower.includes('code')) {
+        reply = `Your delivery verification OTP is **4928**. Share it with Marcus V. at your doorstep.`;
+      } else if (lower.includes('driver') || lower.includes('partner') || lower.includes('where') || lower.includes('location')) {
+        reply = `Marcus V. (4.9 ★) is currently at **${document.getElementById('driver-coords-badge').textContent.replace('🛵 Marcus V. • ', '')}** heading toward your address.`;
+      }
+
+      log.innerHTML += `<div class="ai-msg bot">${reply}</div>`;
+      log.scrollTop = log.scrollHeight;
+      input.value = '';
+    });
+
+    function simulateProgress() {
+      currentStep = (currentStep + 1) % TRACK_STEPS.length;
+      renderTrack();
+    }
+
+    function renderOrders() {
+      document.getElementById('orders-list').innerHTML = orders.map(o => `
+        <div class="order-row">
+          <div>
+            <strong>${o.id} • ${o.restaurant}</strong>
+            <div class="muted">${o.date}</div>
+          </div>
+          <div>
+            <span class="pill" style="background:#f1f5f9;color:#0f172a;margin-right:10px;">${o.status}</span>
+            <strong>₹${o.total.toFixed(2)}</strong>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function initApp() {
+      renderHome();
+      renderRestaurants();
+      renderTrack();
+      renderOrders();
+      updateCartUI();
+    }
+
+    // Always show Login page first when entering the website without demo credentials
+    localStorage.removeItem('feastflow_user');
+    localStorage.removeItem('feastflow_token');
+    checkAuth();
+  </script>
+</body>
+</html>
